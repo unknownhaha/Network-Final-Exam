@@ -57,7 +57,8 @@ hr{border:0;border-top:1px solid var(--line);margin:32px 0}
 /* ===== surfaces ===== */
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:18px 0}
 .card>h4:first-child,.card>b:first-child{margin-top:0}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:18px 0}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:18px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin:18px 0}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin:18px 0}
+.grid2>*,.grid3>*{min-width:0}
 .grid2>.card,.grid3>.card{margin:0}
 .steps>.card{background:none;border:0;border-top:1px solid var(--line2);border-radius:0;padding:14px 2px 0;color:var(--ink2);font-size:16px}
 .steps>.card>b{color:var(--ink);font-size:17px}
@@ -74,7 +75,7 @@ hr{border:0;border-top:1px solid var(--line);margin:32px 0}
 .exam>.bt{color:var(--warn);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:flex;align-items:center;gap:8px}
 .exam>.bt::before{content:"";width:14px;height:2px;background:currentColor;flex:none}
 .box ul{margin:.3em 0;padding-left:1.3em}
-.src{display:inline;font-size:12px;color:var(--mut);margin-left:8px;font-weight:500;white-space:nowrap;font-family:var(--mono);letter-spacing:-.01em;vertical-align:baseline;opacity:.85}
+.src{display:inline;font-size:12px;color:var(--mut);margin-left:8px;font-weight:500;white-space:normal;font-family:var(--mono);letter-spacing:-.01em;vertical-align:baseline;opacity:.85}
 h3 .src,h4 .src{font-size:12px;font-weight:500;letter-spacing:0}
 
 /* ===== tables (hairlines, muted header) ===== */
@@ -84,7 +85,9 @@ th{background:transparent;color:var(--mut);font-weight:600;font-size:13.5px;bord
 tr:last-child>td{border-bottom:0}
 th:first-child,td:first-child{padding-left:2px}
 .card th:first-child,.card td:first-child,.demo th:first-child,.demo td:first-child{padding-left:8px}
-.tw{overflow-x:auto;margin:18px 0}.tw table{margin:0;min-width:520px}
+.tw{overflow-x:auto;margin:18px 0}.tw table{margin:0;min-width:0}
+/* columns may shrink, but never to a one-word sliver */
+th,td{min-width:3.2em}th{min-width:4.6em}th:first-child,td:first-child{min-width:5.2em}
 
 /* ===== code & formulas ===== */
 code{background:var(--codebg);padding:.1em .38em;border-radius:5px;font-size:.86em;color:var(--code)}
@@ -227,7 +230,8 @@ body.menu-open{overflow:hidden}
 }
 
 .hscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
-@media(max-width:760px){.hscroll>#rtpGrid,.hscroll>#tcpGrid,.hscroll>#ipGrid{min-width:640px}#demoEthF .hscroll>div{min-width:600px}}
+@media(max-width:760px){.hscroll>#rtpGrid,.hscroll>#tcpGrid,.hscroll>#ipGrid{min-width:576px}#demoEthF .hscroll>div{min-width:600px}}
+#rtpGrid>div,#tcpGrid>div,#ipGrid>div{min-width:0;overflow-wrap:normal;word-break:keep-all;line-height:1.35}
 sub,sup{font-size:.86em}
 @media(max-width:980px),(pointer:coarse){button{min-width:44px}}
 main a{color:var(--pri)}
@@ -248,6 +252,32 @@ main a{color:var(--pri)}
  main{padding-top:92px}
 }
 .notrans *,.notrans *::before,.notrans *::after{transition:none !important}
+
+/* ===== phone fixes (Phase 4) ===== */
+/* comparison/prose tables with 3+ columns become stacked "label: value" rows on phones */
+@media(max-width:600px){
+ table.stack,table.stack tbody,table.stack thead,table.stack tr,table.stack td,table.stack th{display:block;width:auto;min-width:0}
+ table.stack tr.hdr{display:none}
+ table.stack tr{padding:10px 0;border-bottom:1px solid var(--line)}
+ table.stack tr:last-child{border-bottom:0}
+ table.stack td,table.stack th{border:0;padding:2px 0 !important;text-align:left}
+ table.stack td:first-child,table.stack th:first-child{font-weight:600;color:var(--ink);font-size:15.5px;padding-bottom:4px !important}
+ table.stack td[data-label]:not(:first-child)::before{content:attr(data-label);display:block;font-size:12.5px;font-weight:600;color:var(--mut);margin-top:4px}
+ .tw:has(> table.stack){overflow-x:visible}
+}
+/* horizontal scrollers: show that there is more to the right */
+.svgw.xs,.tw.xs,.hscroll.xs{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+.xhint{display:none;font-size:12px;color:var(--mut);margin:4px 0 0;text-align:right}
+.xs+.xhint,.xhint.on{display:block}
+/* flex rows: let text items shrink and wrap instead of overflowing */
+.ctrl>*,.field>*{min-width:0}
+.field>label{flex:0 1 auto}
+.out,.cap{min-width:0}
+@media(max-width:600px){
+ #glT.stack tr{padding:8px 0}
+ #glT.stack td[data-label]:not(:first-child)::before{display:none}
+ #glT.stack td:last-child{font-size:13px;color:var(--mut)}
+}
 
 </style>
 </head>
@@ -292,15 +322,26 @@ function Stepper(host,cfg){
 
 /* ---------- Sequence diagram ---------- */
 function Seq(host,cfg){
-  const W=cfg.width||780,n=cfg.actors.length,top=54,dy=cfg.dy||48;
+  const n=cfg.actors.length,top=54,dy=cfg.dy||48;
+  /* lay out from measured text so labels never leave the viewBox; on narrow hosts the diagram is drawn
+     at (about) the host's real width instead of being shrunk, so no text gets tiny */
+  const fam=getComputedStyle(document.body).fontFamily,cv=Seq._cv||(Seq._cv=document.createElement('canvas').getContext('2d'));
+  const tw=(s,px,wt)=>{cv.font=`${wt||400} ${px}px ${fam}`;return cv.measureText(String(s)).width};
+  const aws=cfg.actors.map(a=>Math.max(110,tw(a,14,600)+28));
+  let L=aws[0]/2+10,R=aws[n-1]/2+10,gap=n>1?150:0,sepW=0;
+  cfg.msgs.forEach(m=>{if(m.sep){sepW=Math.max(sepW,tw(m.sep,12.5,600)+60);return}
+    if(n>1&&m.label!=null)gap=Math.max(gap,(tw(m.label,12.5,600)+28)/(Math.abs(m.t-m.f)||1));
+    const side=(a,s)=>{if(s==null)return;const w=tw(s,12,600)+16;if(a===0)L=Math.max(L,w);else if(a===n-1)R=Math.max(R,w)};side(m.f,m.sl);side(m.t,m.sr)});
+  const need=Math.ceil(Math.max(L+R+(n-1)*gap,sepW)),avail=host.clientWidth||0;
+  const W=avail>=700||!avail?Math.max(cfg.width||780,need):Math.max(need,Math.round(avail));
   const items=cfg.msgs;
   let H=top+20;const ys=[];
-  items.forEach(m=>{if(m.sep){ys.push(H+4);H+=30}else{ys.push(H);H+=dy}});H+=22;
-  const xs=cfg.actors.map((a,i)=>n===1?W/2:90+i*(W-180)/(n-1));
+  items.forEach(m=>{if(m.sep){ys.push(H+4);H+=46}else{ys.push(H);H+=dy}});H+=22;
+  const xs=cfg.actors.map((a,i)=>n===1?W/2:L+i*(W-L-R)/(n-1));
   host.innerHTML='';
   const sv=S('svg',{viewBox:`0 0 ${W} ${H}`,class:'seq',role:'img','aria-label':cfg.title||'ลำดับข้อความ'});
   const defs=S('defs',{});defs.innerHTML='<marker id="ah'+host.id+'" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker>';sv.append(defs);
-  xs.forEach((x,i)=>{sv.append(S('line',{x1:x,y1:top-4,x2:x,y2:H-12,class:'life'}));const g=S('g',{class:'actor'});const aw=Math.max(110,cfg.actors[i].length*8.5+26);g.append(S('rect',{x:x-aw/2,y:10,width:aw,height:32,rx:8}),S('text',{x:x,y:31},cfg.actors[i]));sv.append(g)});
+  xs.forEach((x,i)=>{sv.append(S('line',{x1:x,y1:top-4,x2:x,y2:H-12,class:'life'}));const g=S('g',{class:'actor'});const aw=aws[i];g.append(S('rect',{x:x-aw/2,y:10,width:aw,height:32,rx:8}),S('text',{x:x,y:31},cfg.actors[i]));sv.append(g)});
   const els=[];let steps=[];
   items.forEach((m,k)=>{
     if(m.sep){const g=S('g',{class:'sep'});g.append(S('rect',{x:20,y:ys[k]-4,width:W-40,height:22,rx:6}),S('text',{x:W/2,y:ys[k]+12},m.sep));sv.append(g);els.push({sep:true,g});return}
@@ -312,7 +353,7 @@ function Seq(host,cfg){
     g.append(ln);
     if(!m.lost){const an=Math.atan2(ye-y1,xe-x1),ax=xe,ay=ye,p=(a,d)=>`${ax-d*Math.cos(a)},${ay-d*Math.sin(a)}`;g.append(S('polygon',{class:'ah',points:`${ax},${ay} ${ax-11*Math.cos(an-0.4)},${ay-11*Math.sin(an-0.4)} ${ax-11*Math.cos(an+0.4)},${ay-11*Math.sin(an+0.4)}`}))}
     if(m.lost){g.append(S('line',{x1:xe-7,y1:ye-7,x2:xe+7,y2:ye+7,class:'x'}),S('line',{x1:xe-7,y1:ye+7,x2:xe+7,y2:ye-7,class:'x'}))}
-    const tx=(x1+x2)/2,ty=(y1+y2)/2-6;
+    const tx=(x1+x2)/2,ty=y1-7; /* above the arrow start: the sloped arrow never runs through the label */
     const t=S('text',{x:tx,y:ty,transform:`rotate(${Math.atan2(y2-y1,x2-x1)*180/Math.PI*0.0},${tx},${ty})`},m.label);g.append(t);
     sv.append(g);
     const sts=[];
@@ -361,13 +402,13 @@ function Graph(svgEl,nodes,edges,opt={}){
   return {eEl,nEl,lEl,key:(a,b)=>a<b?a+b:b+a}
 }
 function lineChart(host,series,o={}){
-  const W=o.w||640,H=o.h||260,m={l:46,r:12,t:12,b:34};
+  const W=o.w||640,H=o.h||260,m={l:50,r:12,t:12,b:40};
   let xmax=o.xmax||Math.max(...series.flatMap(s=>s.pts.map(p=>p[0])),1),ymax=o.ymax||Math.max(...series.flatMap(s=>s.pts.map(p=>p[1])),1)*1.1;
   const X=x=>m.l+(W-m.l-m.r)*x/xmax,Y=y=>H-m.b-(H-m.t-m.b)*y/ymax;
   const sv=S('svg',{viewBox:`0 0 ${W} ${H}`,style:'width:100%;background:var(--card);border-radius:10px'});
   const nice=v=>{const q=Math.pow(10,Math.floor(Math.log10(v))),f=v/q;return (f<=1?1:f<=2?2:f<=5?5:10)*q},ys=nice(ymax/4);for(let yv=0;yv<=ymax*1.0001;yv+=ys){sv.append(S('line',{x1:m.l,x2:W-m.r,y1:Y(yv),y2:Y(yv),stroke:'var(--line)'}),S('text',{x:m.l-5,y:Y(yv)+4,'text-anchor':'end','font-size':11,fill:'var(--mut)'},fmt(yv,yv<10?1:0)))}
   for(let i=0;i<=5;i++){const xv=xmax*i/5;sv.append(S('text',{x:X(xv),y:H-m.b+16,'text-anchor':'middle','font-size':11,fill:'var(--mut)'},fmt(xv,0)))}
-  sv.append(S('text',{x:W/2,y:H-4,'text-anchor':'middle','font-size':12,fill:'var(--mut)'},o.xl||''),S('text',{x:12,y:H/2,'font-size':12,fill:'var(--mut)',transform:`rotate(-90,12,${H/2})`,'text-anchor':'middle'},o.yl||''));
+  sv.append(S('text',{x:(m.l+W-m.r)/2,y:H-7,'text-anchor':'middle','font-size':12,fill:'var(--mut)'},o.xl||''),S('text',{x:16,y:(m.t+H-m.b)/2,'font-size':12,fill:'var(--mut)',transform:`rotate(-90,16,${(m.t+H-m.b)/2})`,'text-anchor':'middle'},o.yl||''));
   series.forEach((s,k)=>{sv.append(S('polyline',{points:s.pts.map(p=>X(p[0])+','+Y(p[1])).join(' '),fill:'none',stroke:s.c,'stroke-width':2.5,'stroke-dasharray':s.dash||''}));
     if(o.legend!==false)sv.append(S('text',{x:W-m.r-6,y:m.t+14+k*16,'text-anchor':'end','font-size':12,fill:s.c,'font-weight':700},s.n))});
   (o.marks||[]).forEach(mk=>{sv.append(S('line',{x1:m.l,x2:W-m.r,y1:Y(mk.y),y2:Y(mk.y),stroke:mk.c||'var(--key)','stroke-dasharray':'5 4'}),S('text',{x:m.l+4,y:Y(mk.y)-4,'font-size':11,fill:mk.c||'var(--key)'},mk.t))});
@@ -618,7 +659,7 @@ const steps=[
 {c:'dst',r:'tr',h:['Ht'],t:'Network ถอด H<sub>n</sub> → ส่ง segment ขึ้น Transport'},
 {c:'dst',r:'app',h:[],t:'Transport ถอด H<sub>t</sub> → แอปปลายทางได้รับ <b>M</b> ครบถ้วน (decapsulation เสร็จ)'}];
 Stepper($('#encapHost'),{n:steps.length,ms:1700,
- draw(i,st){st.innerHTML='';const sv=S('svg',{viewBox:'0 0 760 275'});st.append(sv);
+ draw(i,st){st.innerHTML='';const sv=S('svg',{viewBox:'0 -10 760 285'});st.append(sv);
   const stack=(cx,lab,list)=>{sv.append(S('text',{x:cx,y:12,'text-anchor':'middle','font-weight':700,'font-size':13,fill:'var(--ink)'},lab));
    names.forEach(([k,n])=>{if(!list.includes(k))return;sv.append(S('rect',{x:cx-84,y:rows[k]-16,width:168,height:34,rx:7,fill:'var(--pri2)',stroke:'var(--pri)'}),S('text',{x:cx-78,y:rows[k]+5,'font-size':12,fill:'var(--ink)'},n))})};
   stack(cols.src,'Source host',['app','tr','net','lnk','phy']);stack(cols.sw,'Switch',['lnk','phy']);stack(cols.rt,'Router',['net','lnk','phy']);stack(cols.dst,'Destination host',['app','tr','net','lnk','phy']);
@@ -884,7 +925,7 @@ const a=$('#cgA'),b=$('#cgB');a.onclick=()=>{a.classList.add('on');b.classList.r
 Stepper($('#mailFlow'),{n:6,ms:1600,draw(i,s){const nodes=[['User agent','Alice',40],['Mail server','ของ Alice',215],['Mail server','ของ Bob',390],['User agent','Bob',565]];
  let h='<svg viewBox="0 0 700 150"><g font-size="13" text-anchor="middle">';nodes.forEach((n,k)=>{const on=(i===1&&k<=1)||(i===2&&(k===1||k===2))||(i===3&&(k===1||k===2))||(i===4&&k===2)||(i===5&&k>=2)||(i===1&&k===0);h+=`<rect x="${n[2]}" y="40" width="100" height="56" rx="10" fill="${on?'var(--pri2)':'var(--card)'}" stroke="${on?'var(--pri)':'var(--line)'}" stroke-width="2.5"/><text x="${n[2]+50}" y="65" fill="var(--ink)">${n[0]}</text><text x="${n[2]+50}" y="83" fill="var(--ink)" font-weight="700">${n[1]}</text>`});
  const ar=[[140,215,1],[315,390,3],[490,565,5]];ar.forEach(a=>{const on=i>=a[2];h+=`<line x1="${a[0]}" y1="68" x2="${a[1]}" y2="68" stroke="${on?'var(--pri)':'var(--line)'}" stroke-width="3"/><polygon points="${a[1]},68 ${a[1]-9},63 ${a[1]-9},73" fill="${on?'var(--pri)':'var(--line)'}"/>`});
- h+=`<text x="278" y="58" fill="var(--mut)" font-size="11.5">SMTP (TCP :25)</text>`;if(i>=1)h+=`<text x="178" y="58" fill="var(--mut)" font-size="11.5">②</text>`;if(i>=3)h+=`<text x="278" y="115" fill="var(--pri)" font-size="12" font-weight="700">③ เปิด TCP · ④ ส่งข้อความ</text>`;if(i>=5)h+=`<text x="520" y="58" fill="var(--mut)" font-size="11.5">POP3/IMAP/HTTP</text><text x="520" y="115" fill="var(--pri)" font-size="12" font-weight="700">⑥ อ่านเมล</text>`;if(i>=4)h+=`<text x="440" y="130" fill="var(--ok)" font-size="12" font-weight="700">⑤ อยู่ใน mailbox</text>`;
+ h+=`<text x="352" y="30" fill="var(--mut)" font-size="11.5">SMTP (TCP :25)</text>`;if(i>=1)h+=`<text x="178" y="30" fill="var(--mut)" font-size="11.5">②</text>`;if(i>=3)h+=`<text x="352" y="118" fill="var(--pri)" font-size="12" font-weight="700">③ เปิด TCP · ④ ส่งข้อความ</text>`;if(i>=5)h+=`<text x="527" y="30" fill="var(--mut)" font-size="11.5">POP3/IMAP/HTTP</text><text x="527" y="118" fill="var(--pri)" font-size="12" font-weight="700">⑥ อ่านเมล</text>`;if(i>=4)h+=`<text x="440" y="140" fill="var(--ok)" font-size="12" font-weight="700">⑤ อยู่ใน mailbox</text>`;
  s.innerHTML=h+'</g></svg>'},caption:i=>i?`<b>${i}.</b> ${st[i-1]}`:'กด “ถัดไป” เพื่อดูทีละขั้น'})})();
 </script>
 <div class="demo anim"><h4>บทสนทนา SMTP จริง (command / response)</h4><div id="seqSMTP"></div></div>
@@ -1216,7 +1257,7 @@ draw()})();
 <div id="rtpGrid" style="display:grid;grid-template-columns:repeat(32,1fr);gap:2px;font-size:12px;text-align:center"></div><div class="out" id="rtpOut">คลิก field เพื่อดูหน้าที่</div></div>
 <script>
 (function(){const F=[['V',2,'Version = 2'],['P',1,'Padding flag — packet ถูก pad ให้ได้ขนาดที่ต้องการหรือไม่ (เช่น เพื่อ encryption); ท้าย packet มี pad count 8 บิต'],['X',1,'Extension-header flag — ใช้น้อย เพราะแอปมักกำหนด header ของตัวเอง'],['CC',4,'จำนวน CSRC identifier ที่มี'],['M',1,'Marker — ระบุเหตุการณ์สำคัญ เช่น จุดเริ่มเฟรม'],['PT',7,'Payload Type — ระบุการเข้ารหัส (encoding) audio/video ที่ใช้'],['Sequence Number',16,'เพิ่มทีละ 1 ต่อ RTP packet — ผู้รับ <b>ตรวจ packet loss</b> และ <b>จัดลำดับใหม่</b> ได้; ใช้ลด delay jitter โดยกำหนดเวลาเล่นให้ถูก'],['Timestamp',32,'เวลา <b>สุ่มตัวอย่าง (sampling)</b> ของไบต์แรกใน packet; หลาย packet ใช้ timestamp เดียวกันได้ (เช่น 1 video frame แบ่งหลาย packet); ใช้ร่วมกับ sequence number เพื่อตรวจ loss และ sync หลายแหล่ง'],['SSRC',32,'Synchronization source identifier — ID ที่ <b>สุ่มเลือก</b> ให้ไม่ซ้ำ ใช้เหมือนกันกับทุก packet จากต้นทาง/อุปกรณ์เดียวกัน → ผู้รับ <b>จัดกลุ่ม packet</b> เพื่อเล่นได้'],['CSRC list (0–15 × 32 บิต)',32,'Contributing source identifiers — ใส่โดย mixer (ไม่บังคับ)']];
-const g=$('#rtpGrid');F.forEach((f,k)=>{const c=E('div',{style:`grid-column:span ${f[1]};background:var(--${k%2?'okbg':'pri2'});border:1px solid var(--line);border-radius:5px;padding:6px 2px;cursor:pointer;overflow:hidden`},`<b>${f[0].replace(/ \(.*/,'')}</b><br><span style="font-size:12px;color:var(--mut)">${f[1]} บิต</span>`);c.onclick=()=>{$$('#rtpGrid>div').forEach(x=>x.style.outline='');c.style.outline='3px solid var(--pri)';$('#rtpOut').innerHTML=`<b>${f[0]}</b> (${f[1]} บิต) — ${f[2]}`};g.append(c)})})();
+const g=$('#rtpGrid');F.forEach((f,k)=>{const c=E('div',{style:`grid-column:span ${f[1]};background:var(--${k%2?'okbg':'pri2'});border:1px solid var(--line);border-radius:5px;padding:6px 2px;cursor:pointer;overflow:hidden`},`<b>${f[0].replace(/ \(.*/,'')}</b><br><span style="font-size:12px;color:var(--mut)">${f[1]<=2?f[1]:f[1]+' บิต'}</span>`);c.onclick=()=>{$$('#rtpGrid>div').forEach(x=>x.style.outline='');c.style.outline='3px solid var(--pri)';$('#rtpOut').innerHTML=`<b>${f[0]}</b> (${f[1]} บิต) — ${f[2]}`};g.append(c)})})();
 </script>
 <div class="demo" id="demoRtpRx"><h4>ผู้รับ RTP: sequence number ช่วยอะไร?</h4><p style="margin:0">ผู้ส่งส่ง packet หมายเลข 100–107 แต่เครือข่ายทำให้ลำดับสลับและมี packet หาย (RTP ไม่ retransmit)</p><div id="rtpRx"></div></div>
 <script>
@@ -1628,7 +1669,7 @@ $('#brX').onclick=()=>{tb={};draw();$('#brLog').textContent='ตารางว�
 <div class="demo" id="demoIpHdr"><div id="ipGrid" style="display:grid;grid-template-columns:repeat(32,1fr);gap:2px;font-size:12px;text-align:center"></div><div class="out" id="ipOut">คลิก field (13 field แบ่งตามหน้าที่ 4 กลุ่ม: Control / Fragmentation / Delivery / Addressing)</div></div>
 <script>
 (function(){const F=[['Version',4,'4 — เวอร์ชันของ IP (ปัจจุบัน 4)','c'],['HLen',4,'ความยาว header เป็นจำนวน <b>word 32 บิต</b>','c'],['TOS',8,'type of service (ไม่ค่อยถูกใช้)','c'],['Total Length',16,'จำนวนไบต์ของ datagram ทั้งก้อน','c'],['Identification',16,'<b>Ident</b> — ใช้กับ fragmentation: ทุก fragment ของ datagram เดียวกันมีค่าเดียวกัน','f'],['Flags',3,'ใช้กับ fragmentation — มี <b>MF (More Fragments)</b> ตั้งไว้ทุก fragment ยกเว้นอันสุดท้าย','f'],['Fragment Offset',13,'ตำแหน่งข้อมูลของ fragment ใน datagram เดิม','f'],['TTL',8,'จำนวน hop — <b>ลดลง 1 ทุก hop</b> ทิ้ง datagram เมื่อเหลือ 0 (กัน loop ไม่รู้จบ)','d'],['Protocol',8,'<b>demux key</b> ของ IP: <b>6 → TCP, 17 → UDP</b>','d'],['Header Checksum',16,'checksum ของ <b>header เท่านั้น</b>','d'],['Source Address',32,'IP address ต้นทาง','a'],['Destination Address',32,'IP address ปลายทาง','a']];
-const cl={c:'pri2',f:'warnbg',d:'okbg',a:'keybg'};const g=$('#ipGrid');F.forEach(f=>{const c=E('div',{style:`grid-column:span ${f[1]};background:var(--${cl[f[3]]});border:1px solid var(--line);border-radius:5px;padding:8px 2px;cursor:pointer;overflow:hidden`},`<b>${f[0]}</b><br><span style="font-size:12px;color:var(--mut)">${f[1]} บิต</span>`);c.onclick=()=>{$$('#ipGrid>div').forEach(x=>x.style.outline='');c.style.outline='3px solid var(--pri)';$('#ipOut').innerHTML=`<b>${f[0]}</b> (${f[1]} บิต) — ${f[2]}`};g.append(c)});g.append(E('div',{style:'grid-column:span 32;border:1px dashed var(--line);border-radius:5px;padding:6px'},'Options (ถ้ามี) + Data'))})();
+const cl={c:'pri2',f:'warnbg',d:'okbg',a:'keybg'};const g=$('#ipGrid');F.forEach(f=>{const c=E('div',{style:`grid-column:span ${f[1]};background:var(--${cl[f[3]]});border:1px solid var(--line);border-radius:5px;padding:8px 2px;cursor:pointer;overflow:hidden`},`<b>${f[0]}</b><br><span style="font-size:12px;color:var(--mut)">${f[1]<=2?f[1]:f[1]+' บิต'}</span>`);c.onclick=()=>{$$('#ipGrid>div').forEach(x=>x.style.outline='');c.style.outline='3px solid var(--pri)';$('#ipOut').innerHTML=`<b>${f[0]}</b> (${f[1]} บิต) — ${f[2]}`};g.append(c)});g.append(E('div',{style:'grid-column:span 32;border:1px dashed var(--line);border-radius:5px;padding:6px'},'Options (ถ้ามี) + Data'))})();
 </script>
 <h4>Fragmentation และ Reassembly <span class="src">ch5·2025 p108–110 · 2026 s9–11</span></h4>
 <ul><li>ทุกเครือข่ายมี <b>MTU</b> (Maximum Transmission Unit — เฟรมใหญ่สุดที่ลิงก์ส่งได้ในก้อนเดียว): Ethernet <b>1500</b>, FDDI <b>4500</b>, 802.11 Wi-Fi ≈ 2300, PPP รุ่นเก่า ≈ 500 ไบต์</li>
@@ -1765,7 +1806,7 @@ while (M != N):
  function run(s){const C={},par={},M=[s],steps=[];N.forEach(n=>{C[n]=n===s?0:w(s,n);par[n]=C[n]<Infinity&&n!==s?s:null});steps.push({M:[...M],C:{...C},par:{...par},w:s,note:`เริ่ม: M = {${s}}; C(n) = cost ตรงจาก ${s}`});
   while(M.length<N.length){let best=null;N.filter(n=>!M.includes(n)).forEach(n=>{if(best===null||C[n]<C[best])best=n});if(C[best]===Infinity)break;M.push(best);const upd=[];N.filter(n=>!M.includes(n)).forEach(n=>{const c=C[best]+w(best,n);if(c<C[n]){C[n]=c;par[n]=best;upd.push(`C(${n}) = ${c}`)}});steps.push({M:[...M],C:{...C},par:{...par},w:best,note:`เลือก w = <b>${best}</b> (C = ${C[best]}) เข้า M${upd.length?'; ปรับ '+upd.join(', '):'; ไม่มีค่าที่ดีขึ้น'}`})}
   return steps}
- function go(){const s=$('#djS').value;const st=run(s);Stepper($('#djHost'),{n:st.length-1,ms:1700,draw(i,sx){const S0=st[i];let h='<div style="display:grid;grid-template-columns:minmax(300px,480px) 1fr;gap:12px;align-items:start"><svg viewBox="0 0 470 200">';
+ function go(){const s=$('#djS').value;const st=run(s);Stepper($('#djHost'),{n:st.length-1,ms:1700,draw(i,sx){const S0=st[i];let h='<div style="display:grid;grid-template-columns:minmax(300px,480px) 1fr;gap:12px;align-items:start"><svg viewBox="0 -10 470 210">';
   ed.forEach(([a,b,c])=>{const tree=S0.M.includes(a)&&S0.M.includes(b)&&(S0.par[b]===a||S0.par[a]===b);h+=`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="${tree?'var(--warn)':'var(--line)'}" stroke-width="${tree?5:2.5}"/><text x="${(pos[a][0]+pos[b][0])/2}" y="${(pos[a][1]+pos[b][1])/2-5}" font-size="12" fill="var(--mut)" text-anchor="middle" font-weight="700">${c}</text>`});
   N.forEach(n=>{const inM=S0.M.includes(n);h+=`<circle cx="${pos[n][0]}" cy="${pos[n][1]}" r="19" fill="${n===S0.w?'var(--key)':inM?'var(--pri)':'var(--card)'}" stroke="var(--pri)" stroke-width="2.5"/><text x="${pos[n][0]}" y="${pos[n][1]+5}" text-anchor="middle" font-weight="700" fill="${inM?'var(--onpri)':'var(--ink)'}">${n}</text><text x="${pos[n][0]}" y="${pos[n][1]-24}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--pri)">${S0.C[n]===Infinity?'∞':S0.C[n]}</text>`});
   h+='</svg><div class="tw"><table><tr><th>node</th><th>C(n)</th><th>ผ่าน</th><th>M?</th></tr>'+N.map(n=>`<tr><td>${n}</td><td>${S0.C[n]===Infinity?'∞':S0.C[n]}</td><td>${S0.par[n]||'—'}</td><td>${S0.M.includes(n)?'✓':''}</td></tr>`).join('')+'</table></div></div>';sx.innerHTML=h},caption:i=>st[i].note+(i===st.length-1?`<br>เสร็จ — เส้นสีส้ม = shortest-path tree จาก ${s}; ตัวเลขเหนือ node = cost สุดท้าย (กราฟนี้มี tie ที่ F จาก ${s==='A'?'D กับ E (7 เท่ากัน)':'บางเส้นทาง'} — ใช้เส้นที่พบก่อน)`:'')})}
@@ -1851,7 +1892,7 @@ while (M != N):
  // add vertical edges
  const out=[];pts.forEach((p,i)=>{if(i>0&&out.length&&out[out.length-1][1]!==p[1]&&out[out.length-1][0]===p[0]){}out.push(p)});
  let d='';let last=null;pts.forEach(p=>{if(last===null)d+=`M${p[0]},${p[1]}`;else{if(last[1]!==p[1])d+=` L${p[0]},${last[1]}`;d+=` L${p[0]},${p[1]}`}last=p});return d}
- function go(){const bits=$('#enB').value.replace(/[^01]/g,'').slice(0,20).split('');const sv=$('#encSvg');const n=bits.length;sv.setAttribute('viewBox',`0 0 ${n*W+80} 330`);sv.innerHTML='';
+ function go(){const bits=$('#enB').value.replace(/[^01]/g,'').slice(0,20).split('');const sv=$('#encSvg');const n=bits.length;sv.setAttribute('viewBox',`0 -6 ${n*W+80} 336`);sv.innerHTML='';
  const rows=[['NRZ','nrz'],['NRZI','nrzi'],['Manchester','man']];
  bits.forEach((b,i)=>{sv.append(S('text',{x:70+i*W+W/2,y:14,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'var(--pri)'},b));sv.append(S('line',{x1:70+i*W,x2:70+i*W,y1:20,y2:320,stroke:'var(--line)','stroke-dasharray':'3 4'}))});
  rows.forEach((r,k)=>{const g=S('g',{transform:`translate(70,${25+k*100})`});g.append(S('path',{d:wave(r[1],bits),fill:'none',stroke:['var(--pri)','var(--ok)','var(--bad)'][k],'stroke-width':3}));sv.append(g);sv.append(S('text',{x:4,y:55+k*100,'font-size':13,'font-weight':700,fill:'var(--ink)'},r[0]))});
@@ -1986,7 +2027,7 @@ $('#wrOut').innerHTML=`เลขที่มี = 2^${bits} = <b>${M}</b> (${0}�
 <ul><li><b>ฮาร์ดแวร์:</b> segment = สาย coax ยาวถึง <b>500 m</b> (impedance 50 Ω ต่างจากสายเคเบิลทีวี 75 Ω); host ต่อด้วยการ tap; <b>transceiver</b> ตรวจว่าสายว่างและขับสัญญาณ; ต่อ segment ด้วย <b>repeater</b> (<b>ไม่เกิน 4 ตัว</b>ระหว่างคู่ host; รวมไม่เกิน <b>2500 m</b>); สัญญาณทุกอันถูก broadcast ไปทั่วเครือข่ายทั้งสองทิศ (terminator ปลายสายดูดสัญญาณ); ใช้ <b>Manchester encoding</b> <span class="src">p66–70</span></li>
 <li><b>เทคโนโลยีใหม่:</b> 10Base5 (เดิม) → 10Base2 (สายบางกว่า ≤ 200 m) → <b>10BaseT</b> (twisted pair, ≤ 100 m; หลาย point-to-point segment ออกจาก multiway repeater = <b>Hub</b>) — ความหมาย: 10 = 10 Mbps, Base = baseband, T = twisted pair <span class="src">p71–73</span></li></ul>
 <h4>Frame format และ Addressing <span class="src">ch6·2025 p74–78 · 2026 s35–36</span></h4>
-<div class="demo" id="demoEthF"><div style="display:grid;grid-template-columns:64fr 48fr 48fr 16fr 120fr 32fr;gap:2px;text-align:center;font-size:12px"><div class="card" style="padding:6px;background:var(--pri2)"><b>Preamble</b><br>64 บิต</div><div class="card" style="padding:6px;background:var(--okbg)"><b>Dest. Addr</b><br>48 บิต</div><div class="card" style="padding:6px;background:var(--okbg)"><b>Src. Addr</b><br>48 บิต</div><div class="card" style="padding:6px;background:var(--keybg)"><b>Type</b><br>16</div><div class="card" style="padding:6px"><b>Data (payload)</b><br>46–1500 ไบต์</div><div class="card" style="padding:6px;background:var(--warnbg)"><b>CRC</b><br>32</div></div></div>
+<div class="demo" id="demoEthF"><div style="display:grid;grid-template-columns:minmax(64px,64fr) minmax(64px,48fr) minmax(64px,48fr) minmax(48px,16fr) minmax(88px,120fr) minmax(52px,32fr);gap:2px;text-align:center;font-size:12px"><div class="card" style="padding:6px;background:var(--pri2)"><b>Preamble</b><br>64 บิต</div><div class="card" style="padding:6px;background:var(--okbg)"><b>Dest. Addr</b><br>48 บิต</div><div class="card" style="padding:6px;background:var(--okbg)"><b>Src. Addr</b><br>48 บิต</div><div class="card" style="padding:6px;background:var(--keybg)"><b>Type</b><br>16</div><div class="card" style="padding:6px"><b>Data (payload)</b><br>46–1500 ไบต์</div><div class="card" style="padding:6px;background:var(--warnbg)"><b>CRC</b><br>32</div></div></div>
 <ul><li>ทำในฮาร์ดแวร์บน adaptor (นี่คือ <b>Ethernet MAC</b>). <b>Preamble</b> 64 บิต = 0 กับ 1 สลับกัน ให้ผู้รับ synchronize · <b>Type</b> = demux key ระบุโปรโตคอลชั้นบน (เช่น IP) · <b>Data</b> อย่างน้อย <b>46 ไบต์</b> (pad ถ้าสั้น) เพื่อให้เฟรมยาวพอ <b>ตรวจ collision</b> ได้ · <b>CRC</b> 32 บิต · เฟรมขั้นต่ำ = 14 (header) + 46 + 4 (CRC) = <b>64 ไบต์ = 512 บิต</b></li>
 <li><b>Ethernet address:</b> 48 บิต ไม่ซ้ำทั่วโลก เป็นของ <b>adaptor ไม่ใช่ host</b> เก็บใน ROM; เขียนเป็นเลขฐานสิบหก 6 ไบต์คั่นด้วย “:” ตัด 0 นำหน้า เช่น <code>8:0:2b:e4:b1:2</code> = 00001000 00000000 00101011 11100100 10110001 00000010; ผู้ผลิตแต่ละรายได้รับ <b>prefix 24 บิต</b> (AMD = 8:0:20)</li>
 <li>ทุกเฟรมถูกรับโดยทุก adaptor แต่ adaptor <b>ส่งขึ้น host เฉพาะ</b>: เฟรมที่ถึง address ตัวเอง · <b>broadcast</b> (ทุกบิตเป็น 1) · <b>multicast</b> (บิตแรกเป็น 1 แต่ไม่ใช่ broadcast) ถ้า host สั่ง adaptor ให้รับกลุ่มนั้น</li></ul>
@@ -2324,8 +2365,18 @@ function fitSvg(sv){
     if(!sv.closest('.svgw')&&sv.parentNode){const w=document.createElement('div');w.className='svgw';sv.parentNode.insertBefore(w,sv);w.appendChild(sv)}}
   else sv.style.minWidth='';
 }
-function fitTable(t){if(!t.parentNode||t.closest('.tw'))return;const w=document.createElement('div');w.className='tw auto';t.parentNode.insertBefore(w,t);w.appendChild(t)}
-function scan(root){if(root.nodeType!==1||!root.isConnected)return;if(root.tagName==='svg')fitSvg(root);else if(root.tagName==='TABLE')fitTable(root);
+function fitTable(t){if(!t.parentNode)return;if(!t.closest('.tw')){const w=document.createElement('div');w.className='tw auto';t.parentNode.insertBefore(w,t);w.appendChild(t)}labelTable(t)}
+/* prose tables with >=3 columns (not demo read-outs) get data-labels so CSS can stack them on phones */
+function labelTable(t){const rows=[...t.rows];if(!rows.length)return;const hr=rows.find(r=>r.cells.length&&[...r.cells].every(c=>c.tagName==='TH'));const cols=Math.max(...rows.map(r=>r.cells.length));
+  if(!hr||cols<3||t.closest('.demo')||[...t.querySelectorAll('td,th')].some(c=>c.colSpan>1)){t.classList.remove('stack');return}
+  const heads=[...hr.cells].map(c=>c.textContent.replace(/\s+/g,' ').trim());hr.classList.add('hdr');
+  rows.forEach(r=>{if(r===hr)return;[...r.cells].forEach((c,i)=>{if(heads[i]&&c.getAttribute('data-label')!==heads[i])c.setAttribute('data-label',heads[i])})});t.classList.add('stack')}
+function markScroll(w){if(!w.isConnected)return;const can=w.scrollWidth>w.clientWidth+4,end=w.scrollLeft+w.clientWidth>=w.scrollWidth-4;w.classList.toggle('xs',can&&!end);
+  let h=w.nextElementSibling;if(can&&!(h&&h.classList.contains('xhint'))){h=document.createElement('div');h.className='xhint';h.textContent='เลื่อนซ้าย–ขวาเพื่อดูทั้งหมด ⟷';w.after(h)}if(h&&h.classList.contains('xhint'))h.classList.toggle('on',can)}
+function markAll(){document.querySelectorAll('main .svgw,main .tw,main .hscroll').forEach(markScroll)}
+document.addEventListener('scroll',e=>{const t=e.target;if(t.classList&&(t.classList.contains('svgw')||t.classList.contains('tw')||t.classList.contains('hscroll')))markScroll(t)},true);
+let mT=0;const markSoon=()=>{clearTimeout(mT);mT=setTimeout(markAll,120)};addEventListener('resize',markSoon);
+function scan(root){if(root.nodeType!==1||!root.isConnected)return;{const tb=root.closest&&root.closest('table');if(tb&&tb!==root)labelTable(tb)}markSoon();if(root.tagName==='svg')fitSvg(root);else if(root.tagName==='TABLE')fitTable(root);
   root.querySelectorAll&&root.querySelectorAll('svg,table').forEach(e=>e.tagName==='svg'?fitSvg(e):fitTable(e))}
 const main=document.querySelector('main');
 ['rtpGrid','tcpGrid','ipGrid'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const w=document.createElement('div');w.className='hscroll';e.parentNode.insertBefore(w,e);w.appendChild(e)});
